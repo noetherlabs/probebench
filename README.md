@@ -14,11 +14,16 @@
   <a href="https://huggingface.co/datasets/n01labs/probebench">Dataset</a>
 </p>
 
+<p align="center">
+  <a href="https://github.com/noetherlabs/probebench/actions/workflows/validate.yml"><img src="https://img.shields.io/github/actions/workflow/status/noetherlabs/probebench/validate.yml?branch=main&amp;label=tests" alt="ProbeBench test status"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/code-Apache--2.0-555b86" alt="Code license, Apache 2.0"></a>
+</p>
+
 **ProbeBench** is a simulator for optical calibration under a photon budget. Each exposure costs photons. A controller decides how to change the optics, which image to take next and when to submit a correction.
 
 ## Two images, opposite corrections
 
-Move a detector the same distance to either side of focus. With a symmetric pupil and pure defocus, the two noiseless images look identical. A controller looking at either image has to choose which way to move.
+A star can look equally blurred on either side of focus. With a symmetric pupil, equal amounts of positive and negative defocus produce identical noiseless images. The two cases need opposite corrections. How can the controller tell them apart?
 
 Apply a known amount of defocus and take a second exposure. In the example below, one image sharpens while the other blurs. The third exposure shows the result of the controller’s correction.
 
@@ -51,7 +56,7 @@ Use the maintained root environment above. Historical acquisition locks retain v
 
 ## When does adaptive probing help?
 
-We gave two measurement schedules seven exposures and 14,000 expected photons per episode. One used fixed phase diversity. The other chose probes from earlier measurements. We then varied the actual optical response to each command.
+We compared two measurement schedules with the same budget of seven exposures and 14,000 expected photons per episode. One used fixed phase diversity. The other chose probes from earlier measurements. We then varied the actual optical response to each command.
 
 | Command response | Fixed error | Adaptive error |
 | --- | ---: | ---: |
@@ -59,7 +64,7 @@ We gave two measurement schedules seven exposures and 14,000 expected photons pe
 | As calibrated | **1.687 nm** | 1.920 nm |
 | 10% stronger | 5.078 nm | **3.497 nm** |
 
-The table shows mean residual wavefront error across the [288-episode study](docs/scalar-command-response-results.md). Lower is better. Fixed diversity still performed better in the 10–25 nm group at all three gains. The benefit of adapting came from cases with larger initial errors.
+The table shows mean residual wavefront error from [288 simulated episodes using 24 independent base wavefronts](docs/scalar-command-response-results.md). Lower is better. Fixed diversity still performed better in the 10–25 nm group at all three gains. The benefit of adapting came from cases with larger initial errors.
 
 In a [separate tuning study](docs/parameter-selection-results.md), fixed 80 nm diversity achieved 1.119 nm aggregate residual error versus 1.347 nm for the adaptive schedule. Both studies use simulated data. [Reserved held-out evaluation is pending](docs/reserved-comparison.md).
 
@@ -80,8 +85,8 @@ The simulator models six low-order aberration modes with monochromatic Fourier p
 
 [Download the two configurations on Hugging Face](https://huggingface.co/datasets/n01labs/probebench). Both include original images, signed detector arrays and complete episode records.
 
-- [Classical selection](docs/artifact-formats.md#classical-selection-hub-dataset): 30,912 exposures in `default/public_tuning`.
-- [Command-response mismatch](docs/scalar-command-response-export.md#stream-published-exposures): 2,016 exposures in `scalar_command_response_v1/development`, with nominal commands separated from evaluator-only physical labels.
+- [Classical selection](docs/artifact-formats.md#classical-selection-hub-dataset) includes 30,912 exposures in `default/public_tuning`.
+- [Command-response mismatch](docs/scalar-command-response-export.md#stream-published-exposures) includes 2,016 exposures in `scalar_command_response_v1/development`, with nominal commands separated from evaluator-only physical labels.
 
 ## Next questions
 
