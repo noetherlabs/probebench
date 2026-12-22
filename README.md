@@ -1,16 +1,76 @@
-# ProbeBench
+<p align="center">
+  <a href="https://github.com/noetherlabs/probebench/blob/main/docs/optical-model.md">
+    <img src="https://raw.githubusercontent.com/noetherlabs/.github/4808528fb982fb54c6d24ea83d836aeebc90ae23/assets/probebench.png" alt="ProbeBench" width="100%">
+  </a>
+</p>
 
-**Sequential optical calibration under a photon budget.**
+<p align="center"><strong>Which optical measurement should you take next?</strong></p>
 
-Which measurement should an optical controller take next? ProbeBench studies phase ambiguity, noisy focal-plane sensing and the trade between information gained, correction quality and photons consumed.
+<p align="center">
+  <a href="#run">Run</a> &nbsp;·&nbsp;
+  <a href="docs/optical-model.md">Optical&nbsp;model</a> &nbsp;·&nbsp;
+  <a href="#experiments">Experiments</a> &nbsp;·&nbsp;
+  <a href="docs/agent-protocol.md">Agent&nbsp;interface</a> &nbsp;·&nbsp;
+  <a href="https://huggingface.co/datasets/n01labs/probebench">Dataset</a>
+</p>
 
-Each experiment records the exposures, applied phase commands, solver diagnostics and final submitted correction. The simulator models six low-order aberration modes with monochromatic Fourier propagation and Poisson–Gaussian detector noise.
+<p align="center">
+  <a href="https://github.com/noetherlabs/probebench/actions/workflows/validate.yml"><img src="https://img.shields.io/github/actions/workflow/status/noetherlabs/probebench/validate.yml?branch=main&amp;label=tests" alt="ProbeBench test status"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/code-Apache--2.0-555b86" alt="Code license, Apache 2.0"></a>
+</p>
 
-![Known phase diversity resolves a conjugate defocus ambiguity](results/development-20261014/ambiguity.png)
+**ProbeBench** is a simulator for optical calibration under a photon budget. Each exposure costs photons. A controller decides how to change the optics, which image to take next and when to submit a correction.
 
-[Optical model](docs/optical-model.md) · [Measurement protocols](docs/sequential-calibration.md) · [Agent interface](docs/agent-protocol.md)
+## Two images, opposite corrections
+
+A star can look equally blurred on either side of focus. With a symmetric pupil, equal amounts of positive and negative defocus produce identical noiseless images. The two cases need opposite corrections. How can the controller tell them apart?
+
+Apply a known amount of defocus and take a second exposure. In the example below, one image sharpens while the other blurs. The third exposure shows the result of the controller’s correction.
+
+![Simulated images of opposite defocus before a probe, after the probe and after correction](results/development-20261014/ambiguity.png)
+
+[Inspect all 16 episodes](results/development-20261014/report.md) · [Read the measurement protocol](docs/sequential-calibration.md)
+
+## Run
+
+Use Python 3.11 or 3.12 and [uv](https://docs.astral.sh/uv/) on Linux or macOS. First verify the saved experiment.
+
+```bash
+git clone https://github.com/noetherlabs/probebench.git
+cd probebench
+uv sync --locked --extra dev
+uv run --locked python -m probebench.run --verify results/development-20261014
+```
+
+Run the experiment in a new output directory and verify its records.
+
+```bash
+uv run --locked python -m probebench.run --output work/ambiguity
+uv run --locked python -m probebench.run --verify work/ambiguity
+uv run --locked python -m pytest -q
+```
+
+Each run records its source, configuration, exposures, phase commands, solver diagnostics and final correction. See [reproducibility](docs/reproducibility.md) and [artifact formats](docs/artifact-formats.md) for replay and verification.
+
+Use the maintained root environment above. Historical acquisition locks retain vulnerable dependency versions. See [dependency support](SECURITY.md#maintained-dependencies-and-acquisition-snapshots).
+
+## When does adaptive probing help?
+
+We compared two measurement schedules with the same budget of seven exposures and 14,000 expected photons per episode. One used fixed phase diversity. The other chose probes from earlier measurements. We then varied the actual optical response to each command.
+
+| Command response | Fixed error | Adaptive error |
+| --- | ---: | ---: |
+| 10% weaker | 4.993 nm | **3.442 nm** |
+| As calibrated | **1.687 nm** | 1.920 nm |
+| 10% stronger | 5.078 nm | **3.497 nm** |
+
+The table shows mean residual wavefront error from [288 simulated episodes using 24 independent base wavefronts](docs/scalar-command-response-results.md). Lower is better. Fixed diversity still performed better in the 10–25 nm group at all three gains. The benefit of adapting came from cases with larger initial errors.
+
+In a [separate tuning study](docs/parameter-selection-results.md), fixed 80 nm diversity achieved 1.119 nm aggregate residual error versus 1.347 nm for the adaptive schedule. Both studies use simulated data. [Reserved held-out evaluation is pending](docs/reserved-comparison.md).
 
 ## Experiments
+
+The simulator models six low-order aberration modes with monochromatic Fourier propagation and Poisson–Gaussian detector noise.
 
 | Study | Evidence |
 | --- | --- |
@@ -19,39 +79,19 @@ Each experiment records the exposures, applied phase commands, solver diagnostic
 | [Sequential calibration](docs/sequential-calibration-results.md) | 192 episodes, 1,632 exposures |
 | [Measurement schedules](docs/measurement-schedule-results.md) | 192 episodes, 624 exposures |
 | [Classical parameter selection](docs/parameter-selection-results.md) | 4,032 episodes, 30,912 exposures |
-| [Command calibration mismatch](docs/scalar-command-response-results.md) | 288 episodes, 2,016 exposures; paired gain-response curves |
+| [Command calibration mismatch](docs/scalar-command-response-results.md) | 288 episodes, 2,016 exposures with paired gain-response curves |
 
-In the classical tuning study, fixed 80 nm phase diversity achieved 1.119 nm aggregate residual WFE, versus 1.347 nm for the tested adaptive schedule. These are development/tuning results on a static, matched optical model; [reserved held-out evaluation is still pending](docs/reserved-comparison.md).
+## Data
 
-With ±10% command-response error, adaptive probing reduced pooled WFE but performed worse at low initial aberration. Fixed diversity retained the pooled advantage under correct calibration. The [paired study](docs/scalar-command-response-results.md) reports this reversal with all outcomes and uncertainty intervals.
+[Download the two configurations on Hugging Face](https://huggingface.co/datasets/n01labs/probebench). Both include original images, signed detector arrays and complete episode records.
 
-The [Hugging Face dataset](https://huggingface.co/datasets/noetherlabs/probebench) provides two separately versioned configurations, each with original images, signed detector arrays and complete episode records:
-
-- [Classical selection](docs/artifact-formats.md#classical-selection-hub-dataset): 30,912 exposures in `default/public_tuning`.
-- [Command-response mismatch](docs/scalar-command-response-export.md#stream-published-exposures): 2,016 exposures in `scalar_command_response_v1/development`, with nominal commands separated from evaluator-only physical labels.
-
-## Run
-
-Python 3.11 or 3.12, [uv](https://docs.astral.sh/uv/), Linux or macOS.
-
-```bash
-git clone https://github.com/noetherlabs/probebench.git
-cd probebench
-uv sync --locked --extra dev
-uv run --locked python -m probebench.run --verify results/development-20261014
-uv run --locked python -m probebench.run --output work/ambiguity
-uv run --locked python -m probebench.run --verify work/ambiguity
-uv run --locked python -m pytest -q
-```
-
-Separate runs keep their source, configuration, observations and hashes. See [reproducibility](docs/reproducibility.md) and [artifact formats](docs/artifact-formats.md) for replay and verification.
-
-Use the maintained root environment above. Historical acquisition locks retain vulnerable dependency versions; see [dependency support](SECURITY.md#maintained-dependencies-and-acquisition-snapshots).
+- [Classical selection](docs/artifact-formats.md#classical-selection-hub-dataset) includes 30,912 exposures in `default/public_tuning`.
+- [Command-response mismatch](docs/scalar-command-response-export.md#stream-published-exposures) includes 2,016 exposures in `scalar_command_response_v1/development`, with nominal commands separated from evaluator-only physical labels.
 
 ## Next questions
 
-Calibration under gain drift, misregistration and defective pixels; epoch-aware calibration updates; measurement selection with information-matrix conditioning; held-out comparisons against the frozen classical baselines.
+How should a controller update its calibration when gain drifts, the mirror shifts or pixels fail? Which measurements best constrain the unknowns? The next comparison will test the frozen classical baselines on held-out cases.
 
-An evaluator-scored final correction is not a measured camera frame. Current data are simulated, and the local agent protocol is not a benchmark of language-model competence.
+The evaluator scores the final correction separately from the camera exposures. The [local agent protocol](docs/agent-protocol.md) specifies how to interact with the simulator. These experiments assess optical calibration and do not establish language-model performance.
 
-Apache-2.0 · [License](LICENSE) · [Contributing](CONTRIBUTING.md)
+[Noether Labs](https://github.com/noetherlabs) · [Apache-2.0](LICENSE) · [Contributing](CONTRIBUTING.md)
