@@ -3,7 +3,15 @@
 ProbeBench changes should preserve the optical model, information boundary and experiment
 accounting documented in [the model specification](docs/optical-model.md).
 
-Before submitting a change:
+## First change
+
+Run `python3 scripts/compare_probes.py` on the bundled summary. Pick a [small task](README.md#contribute) or [open a proposal](https://github.com/noetherlabs/probebench/issues/new/choose) with the question you want to answer. Fork the project and make a branch. A documentation correction can go straight to a pull request.
+
+For the comparison script, run `uv run --locked --extra dev pytest -q tests/test_compare_probes.py`. For a policy, include a development fixture, measurement budget and one case where a fixed policy is competitive. The controller may only see observations available at the time of each decision.
+
+## Verify a change
+
+Before submitting simulator changes, run the checks below. Include the commands and results in your pull request.
 
 ```sh
 uv sync --locked --extra dev
