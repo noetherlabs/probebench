@@ -106,6 +106,10 @@ The simulator models six low-order aberration modes with monochromatic Fourier p
 - [Classical selection](docs/artifact-formats.md#classical-selection-hub-dataset) includes 30,912 exposures in `default/public_tuning`.
 - [Command-response mismatch](docs/scalar-command-response-export.md#stream-published-exposures) includes 2,016 exposures in `scalar_command_response_v1/development`, with nominal commands separated from evaluator-only physical labels.
 
+## Cite
+
+Cite this repository with [CITATION.cff](CITATION.cff), or choose **Cite this repository** on GitHub. The [ProbeBench page](https://www.noether.one/research/probebench) gives an interactive version of the experiment. ProbeBench is part of the adaptive optics research at [Noether Labs](https://www.noether.one).
+
 ## Contribute
 
 - **Data analysis** · Add a budget column to the [comparison script](scripts/compare_probes.py). Test that all 16 episodes stay in the table when the input order changes.

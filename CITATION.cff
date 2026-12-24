@@ -1,0 +1,19 @@
+cff-version: 1.2.0
+message: "If you use this work, please cite it as below."
+type: software
+title: "ProbeBench: an adaptive optics calibration benchmark"
+abstract: "A simulator and benchmark for calibrating adaptive optics with a limited number of photons."
+authors:
+  - family-names: Shaik
+    given-names: Salma
+    affiliation: Noether Labs
+version: "0.0.1"
+license: Apache-2.0
+url: "https://www.noether.one/research/probebench"
+repository-code: "https://github.com/noetherlabs/probebench"
+keywords:
+  - adaptive optics
+  - optical calibration
+  - wavefront sensing
+  - deformable mirror
+  - benchmark
