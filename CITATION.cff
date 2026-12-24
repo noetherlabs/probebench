@@ -2,12 +2,13 @@ cff-version: 1.2.0
 message: "If you use this work, please cite it as below."
 type: software
 title: "ProbeBench: an adaptive optics calibration benchmark"
-abstract: "A simulator and benchmark for calibrating adaptive optics with a limited number of photons."
+abstract: "ProbeBench is an open simulator and benchmark for calibrating adaptive optics under a photon budget. Each exposure costs photons, and a controller decides how to change the optics, which image to take next and when to submit a correction. The release holds the optical model, the reference controllers and the saved simulation results. Built by Noether Labs, which develops adaptive optics software for satellite laser links (https://www.noether.one). All results are simulated."
 authors:
   - family-names: Shaik
     given-names: Salma
     affiliation: Noether Labs
-version: "0.0.1"
+version: "0.1.0"
+date-released: "2026-12-25"
 license: Apache-2.0
 url: "https://www.noether.one/research/probebench"
 repository-code: "https://github.com/noetherlabs/probebench"

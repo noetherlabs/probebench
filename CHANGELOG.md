@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+## 0.1.0
+
+- First archived release, with citation metadata.
+
 - Compare final error with peak probe cost directly from the 16 saved episodes.
 - Update the optional dataset validator to filelock 4.7.0 and use the n01labs dataset IDs.
 
