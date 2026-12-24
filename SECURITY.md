@@ -40,12 +40,11 @@ their original behavior and do not inherit fixes in the current package.
 
 Use the root `uv.lock` for the simulator and
 `requirements/huggingface-validation.txt` for the optional dataset loader.
-These environments use Pillow 13.0.0; the dataset loader also uses filelock 4.2.4,
-which address the corresponding upstream security advisories. See the
-[Pillow release notes](https://pillow.readthedocs.io/en/stable/releasenotes/13.0.0.html)
-and [filelock release](https://github.com/tox-dev/filelock/releases/tag/4.2.4).
-The package also declares Pillow 13.0.0 as a runtime requirement, so ordinary
-installers do not depend on the lockfile to reject an older installed Pillow.
+The optional loader pins filelock 4.7.0. The current plotting and dataset
+environments use Pillow 13.0.0. [GHSA-rr9w-vmjp-9cg9](https://github.com/advisories/GHSA-rr9w-vmjp-9cg9)
+affects ImageMath integer division and modulo through this release. The simulator
+and export scripts do not use ImageMath. Keep expression evaluation out of the
+image pipeline and review the advisory before updating Pillow.
 
 The five `results/*/source/uv.lock` files retain Pillow 12.3.0 and its known
 vulnerabilities. Their bytes are part of immutable acquisition manifests, not
@@ -57,7 +56,7 @@ historical dependency alerts remain an explicit limitation.
 
 ## Reporting a vulnerability
 
-Email [crew@noether.one](mailto:crew@noether.one) with the affected revision, impact,
+Email [founders@noether.one](mailto:founders@noether.one) with the affected revision, impact,
 and a minimal reproduction. Do not post exploitable details in a public issue before
 maintainers have reviewed the report.
 

@@ -7,11 +7,12 @@
 <p align="center"><strong>Which optical measurement should you take next?</strong></p>
 
 <p align="center">
-  <a href="#run">Run</a> &nbsp;·&nbsp;
+  <a href="#start-with-the-data">Quick start</a> &nbsp;·&nbsp;
   <a href="docs/optical-model.md">Optical&nbsp;model</a> &nbsp;·&nbsp;
   <a href="#experiments">Experiments</a> &nbsp;·&nbsp;
   <a href="docs/agent-protocol.md">Agent&nbsp;interface</a> &nbsp;·&nbsp;
-  <a href="https://huggingface.co/datasets/n01labs/probebench">Dataset</a>
+  <a href="https://huggingface.co/datasets/n01labs/probebench">Dataset</a> &nbsp;·&nbsp;
+  <a href="#contribute">Contribute</a>
 </p>
 
 <p align="center">
@@ -31,13 +32,30 @@ Apply a known amount of defocus and take a second exposure. In the example below
 
 [Inspect all 16 episodes](results/development-20261014/report.md) · [Read the measurement protocol](docs/sequential-calibration.md)
 
-## Run
+## Start with the data
 
-Use Python 3.11 or 3.12 and [uv](https://docs.astral.sh/uv/) on Linux or macOS. First verify the saved experiment.
+Can a good correction make the image worse along the way? Check the 16 saved episodes with Python 3.11 or 3.12. The script uses the standard library and reads one local JSON file.
 
 ```bash
 git clone https://github.com/noetherlabs/probebench.git
 cd probebench
+python3 scripts/compare_probes.py
+```
+
+Each policy gets three exposures and 600,000 expected photons. Compare two rows for phase diversity.
+
+| Starting point | Final error | Peak increase during probing |
+| --- | ---: | ---: |
+| +45 nm defocus | 0.285 nm | 0 nm |
+| −45 nm defocus | 0.427 nm | 80 nm |
+
+Both finish below 0.5 nm. Only the second pays an 80 nm penalty on the way. If the instrument has to keep collecting light while it calibrates, that difference matters. The [script](scripts/compare_probes.py) prints both measures for every policy in the [saved summary](results/development-20261014/summary.json).
+
+## Run
+
+From the checkout above, use [uv](https://docs.astral.sh/uv/) on Linux or macOS to verify the saved experiment.
+
+```bash
 uv sync --locked --extra dev
 uv run --locked python -m probebench.run --verify results/development-20261014
 ```
@@ -88,10 +106,23 @@ The simulator models six low-order aberration modes with monochromatic Fourier p
 - [Classical selection](docs/artifact-formats.md#classical-selection-hub-dataset) includes 30,912 exposures in `default/public_tuning`.
 - [Command-response mismatch](docs/scalar-command-response-export.md#stream-published-exposures) includes 2,016 exposures in `scalar_command_response_v1/development`, with nominal commands separated from evaluator-only physical labels.
 
-## Next questions
+## Contribute
 
-How should a controller update its calibration when gain drifts, the mirror shifts or pixels fail? Which measurements best constrain the unknowns? The next comparison will test the frozen classical baselines on held-out cases.
+- **Data analysis** · Add a budget column to the [comparison script](scripts/compare_probes.py). Test that all 16 episodes stay in the table when the input order changes.
+- **Optics** · Add an independent numerical check to [the optics tests](tests/test_optics.py). For example, compare two opposite defocus values at a second wavelength. State which pupil assumptions the check needs.
+- **Controller design** · Propose a probe schedule using the [agent protocol](docs/agent-protocol.md). Compare against a fixed schedule at equal photon cost and report the peak penalty alongside final error.
 
-The evaluator scores the final correction separately from the camera exposures. The [local agent protocol](docs/agent-protocol.md) specifies how to interact with the simulator. These experiments assess optical calibration and do not establish language-model performance.
+[Contributor guide](CONTRIBUTING.md) · [Discuss an experiment](https://github.com/noetherlabs/probebench/issues/new/choose) · [Security](SECURITY.md)
 
-[Noether Labs](https://github.com/noetherlabs) · [Apache-2.0](LICENSE) · [Contributing](CONTRIBUTING.md)
+Use the published development cases. Keep reserved cases out of tuning and leave completed result directories unchanged.
+
+---
+
+<p align="center">
+  <a href="https://www.noether.one">Website</a> ·
+  <a href="https://github.com/noetherlabs">GitHub</a> ·
+  <a href="https://huggingface.co/datasets/n01labs/probebench">Hugging Face</a> ·
+  <a href="https://x.com/n01labs">X</a> ·
+  <a href="https://github.com/noetherlabs/probebench/issues">Issues</a>
+</p>
+<p align="center"><sub><a href="LICENSE">Apache 2.0</a> for code · <a href="NOTICE">Attribution</a> · Noether Labs, Bengaluru</sub></p>

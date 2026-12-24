@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Compare final error with peak probe cost directly from the 16 saved episodes.
+- Update the optional dataset validator to filelock 4.7.0 and use the n01labs dataset IDs.
+
 - Reject selection cohorts that reuse previously exposed base-wavefront identities,
   including changed-seed configurations whose physical wavefronts differ.
 - Add a portable classical-selection replay with complete cohort selectors, measured
