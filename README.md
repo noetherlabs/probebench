@@ -18,6 +18,7 @@
 <p align="center">
   <a href="https://github.com/noetherlabs/probebench/actions/workflows/validate.yml"><img src="https://img.shields.io/github/actions/workflow/status/noetherlabs/probebench/validate.yml?branch=main&amp;label=tests" alt="ProbeBench test status"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/code-Apache--2.0-555b86" alt="Code license, Apache 2.0"></a>
+  <a href="https://doi.org/10.5281/zenodo.25613535"><img src="https://img.shields.io/badge/DOI-10.5281%2Fzenodo.25613535-555b86" alt="DOI 10.5281/zenodo.25613535"></a>
 </p>
 
 **ProbeBench** is a simulator for optical calibration under a photon budget. Each exposure costs photons. A controller decides how to change the optics, which image to take next and when to submit a correction.
