@@ -64,7 +64,9 @@ jobs:
               stream.write("PROBEBENCH_INSTALLED_WHEEL=" + str(wheel) + "\n")
               stream.write("PROBEBENCH_INSTALLED_PYTHON=" + str(root / "probebench-installed/bin/python") + "\n")
           PYTHON
-          uv pip install --python "$installed_python" --no-index --require-hashes -r "$RUNNER_TEMP/project-wheel.txt" -r "$RUNNER_TEMP/installed-requirements.txt"
+          # Locked dependencies were installed with hashes above. Install only
+          # the local wheel here so an offline job never rebuilds Pillow.
+          uv pip install --python "$installed_python" --offline --no-index --no-deps --require-hashes -r "$RUNNER_TEMP/project-wheel.txt"
           uv pip check --python "$installed_python"
       - name: Exercise installed model-session transport and replay
         run: |
