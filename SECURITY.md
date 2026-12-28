@@ -40,11 +40,22 @@ their original behavior and do not inherit fixes in the current package.
 
 Use the root `uv.lock` for the simulator and
 `requirements/huggingface-validation.txt` for the optional dataset loader.
-The optional loader pins filelock 4.7.0. The current plotting and dataset
-environments use Pillow 13.0.0. [GHSA-rr9w-vmjp-9cg9](https://github.com/advisories/GHSA-rr9w-vmjp-9cg9)
-affects ImageMath integer division and modulo through this release. The simulator
-and export scripts do not use ImageMath. Keep expression evaluation out of the
-image pipeline and review the advisory before updating Pillow.
+Both environments temporarily build Pillow from
+[the upstream fix](https://github.com/python-pillow/Pillow/commit/f1d7ae17507a9131ee5f7599dd045a6ef4d40e08)
+for [GHSA-rr9w-vmjp-9cg9](https://github.com/python-pillow/Pillow/security/advisories/GHSA-rr9w-vmjp-9cg9).
+The manifests pin that exact source archive and its SHA-256 digest. The build
+reports `13.1.0.dev0`. Verify the source revision as well as the version because
+other development builds can share this identifier.
+
+The [source build](https://pillow.readthedocs.io/en/stable/installation/building-from-source.html)
+requires a C compiler, Python development headers, zlib and libjpeg. On Ubuntu
+install `build-essential`, `python3-dev`, `zlib1g-dev` and `libjpeg-dev`. On macOS
+use Xcode Command Line Tools and Homebrew's `jpeg-turbo` and `zlib` packages.
+
+Pillow identifies 13.1.0 as the fixed release. Once its wheels are available,
+switch both manifests to a supported release, refresh the root lockfile and
+rerun the package, rendering and replay tests. Remove the temporary direct
+reference setting in Hatch when returning to a release.
 
 The five `results/*/source/uv.lock` files retain Pillow 12.3.0 and its known
 vulnerabilities. Their bytes are part of immutable acquisition manifests, not
