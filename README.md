@@ -54,7 +54,7 @@ Both finish below 0.5 nm. Only the second pays an 80 nm penalty on the way. If t
 
 ## Run
 
-From the checkout above, use [uv](https://docs.astral.sh/uv/) on Linux or macOS to verify the saved experiment.
+From the checkout above, use [uv](https://docs.astral.sh/uv/) on Linux or macOS to verify the saved experiment. The [temporary Pillow security fix](SECURITY.md#maintained-dependencies-and-acquisition-snapshots) builds from source and needs a C compiler, Python headers, zlib and libjpeg.
 
 ```bash
 uv sync --locked --extra dev

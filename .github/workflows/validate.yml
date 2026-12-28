@@ -21,6 +21,12 @@ jobs:
         with:
           python-version: '3.11'
           enable-cache: false
+      - name: Provide native headers for the pinned Pillow source
+        run: |
+          if [[ ! -f /usr/include/jpeglib.h || ! -f /usr/include/zlib.h ]]; then
+            sudo apt-get update
+            sudo apt-get install -y --no-install-recommends libjpeg-dev zlib1g-dev
+          fi
       - name: Install locked dependencies
         run: uv sync --locked --extra dev
       - name: Check repository content
@@ -33,17 +39,22 @@ jobs:
           uv run --locked python -m probebench.qualification --verify results/noise-qualification-20261014
           uv run --locked python -m probebench.sequential --verify results/sequential-calibration-20261014
           uv run --locked python -m probebench.sequential --verify results/measurement-schedule-20261014
-      - name: Build and install the ordinary wheel
+      - name: Build the wheel from the source distribution
         run: |
-          uv build --wheel --out-dir "$RUNNER_TEMP/probebench-dist"
+          uv build --out-dir "$RUNNER_TEMP/probebench-dist"
           uv export --locked --extra dev --no-emit-project --format requirements-txt --output-file "$RUNNER_TEMP/installed-requirements.txt"
           uv venv --python 3.11 "$RUNNER_TEMP/probebench-installed"
           installed_python="$RUNNER_TEMP/probebench-installed/bin/python"
           uv pip install --python "$installed_python" --require-hashes -r "$RUNNER_TEMP/installed-requirements.txt"
           uv run --locked python - <<'PYTHON'
-          import hashlib, os
+          import hashlib, os, tarfile
           from pathlib import Path
           root = Path(os.environ["RUNNER_TEMP"])
+          sdist, = (root / "probebench-dist").glob("noether_probebench-*.tar.gz")
+          with tarfile.open(sdist) as archive:
+              files = [Path(item.name) for item in archive if item.isfile()]
+          assert any(path.parts[1:] == ("src", "probebench", "__init__.py") for path in files)
+          assert not any("results" in path.parts or path.name == "uv.lock" for path in files)
           wheels = list((root / "probebench-dist").glob("noether_probebench-*.whl"))
           assert len(wheels) == 1
           wheel = wheels[0]

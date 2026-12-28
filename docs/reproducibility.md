@@ -1,5 +1,9 @@
 # Reproducing the retained experiments
 
+Use a Git checkout for the complete test suite and archived studies. Python
+source packages and wheels contain the maintained simulator. They exclude the
+acquisition snapshots and their historical dependency locks.
+
 Each completed experiment includes configuration, numerical runtime versions, a source
 snapshot, raw measurements, evaluator records and a SHA-256 file manifest. Source-checkout
 runs include the dependency lock when present. Retained datasets are deterministic simulation
