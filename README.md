@@ -18,6 +18,7 @@
 <p align="center">
   <a href="https://github.com/noetherlabs/probebench/actions/workflows/validate.yml"><img src="https://img.shields.io/github/actions/workflow/status/noetherlabs/probebench/validate.yml?branch=main&amp;label=tests" alt="ProbeBench test status"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/code-Apache--2.0-555b86" alt="Code license, Apache 2.0"></a>
+  <a href="https://doi.org/10.5281/zenodo.25613535"><img src="https://img.shields.io/badge/DOI-10.5281%2Fzenodo.25613535-555b86" alt="DOI 10.5281/zenodo.25613535"></a>
 </p>
 
 **ProbeBench** is a simulator for optical calibration under a photon budget. Each exposure costs photons. A controller decides how to change the optics, which image to take next and when to submit a correction.
@@ -53,7 +54,7 @@ Both finish below 0.5 nm. Only the second pays an 80 nm penalty on the way. If t
 
 ## Run
 
-From the checkout above, use [uv](https://docs.astral.sh/uv/) on Linux or macOS to verify the saved experiment.
+From the checkout above, use [uv](https://docs.astral.sh/uv/) on Linux or macOS to verify the saved experiment. The [temporary Pillow security fix](SECURITY.md#maintained-dependencies-and-acquisition-snapshots) builds from source and needs a C compiler, Python headers, zlib and libjpeg.
 
 ```bash
 uv sync --locked --extra dev
@@ -105,6 +106,10 @@ The simulator models six low-order aberration modes with monochromatic Fourier p
 
 - [Classical selection](docs/artifact-formats.md#classical-selection-hub-dataset) includes 30,912 exposures in `default/public_tuning`.
 - [Command-response mismatch](docs/scalar-command-response-export.md#stream-published-exposures) includes 2,016 exposures in `scalar_command_response_v1/development`, with nominal commands separated from evaluator-only physical labels.
+
+## Cite
+
+Cite this repository with [CITATION.cff](CITATION.cff), or choose **Cite this repository** on GitHub. The [ProbeBench page](https://www.noether.one/research/probebench) gives an interactive version of the experiment. ProbeBench is part of the adaptive optics research at [Noether Labs](https://www.noether.one).
 
 ## Contribute
 

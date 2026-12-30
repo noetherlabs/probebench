@@ -1,4 +1,5 @@
 """Resolve package requirements without installing or executing old image codecs."""
+import hashlib
 import os
 from pathlib import Path
 import re
@@ -10,9 +11,24 @@ import zipfile
 
 
 ROOT = Path(__file__).resolve().parents[1]
+PILLOW_SOURCE = "https://github.com/python-pillow/Pillow/archive/f1d7ae17507a9131ee5f7599dd045a6ef4d40e08.tar.gz"
+PILLOW_HASH = "df52016021bf423b62e56a09d5feb303d3ff429c320df4b2dbe7dff6bff25e05"
+PILLOW_PIN = f"Pillow @ {PILLOW_SOURCE}#sha256={PILLOW_HASH}"
 
 
-def test_package_install_replaces_vulnerable_pillow(tmp_path):
+def test_pillow_fix_is_pinned_for_both_install_paths():
+    project = tomllib.loads((ROOT / "pyproject.toml").read_text())["project"]
+    packages = tomllib.loads((ROOT / "uv.lock").read_text())["package"]
+    pillow, = [package for package in packages if package["name"] == "pillow"]
+    loader = (ROOT / "requirements/huggingface-validation.txt").read_text().splitlines()
+    assert PILLOW_PIN in project["dependencies"]
+    assert PILLOW_PIN in loader
+    assert pillow["source"] == {"url": PILLOW_SOURCE}
+    assert pillow["sdist"]["hash"] == f"sha256:{PILLOW_HASH}"
+    assert pillow["version"] == "13.1.0.dev0"
+
+
+def test_package_install_replaces_archived_pillow(tmp_path):
     uv = shutil.which("uv")
     if uv is None:
         import pytest
@@ -22,6 +38,7 @@ def test_package_install_replaces_vulnerable_pillow(tmp_path):
     packages = tomllib.loads((ROOT / "uv.lock").read_text())["package"]
     versions = {package["name"]: package["version"] for package in packages}
     dependencies = project["dependencies"]
+    pillow = versions["pillow"]
     # An isolated environment contains inert metadata only: no vulnerable Pillow
     # distribution, NumPy, SciPy or matplotlib code is installed or imported.
     environment = tmp_path / "environment"
@@ -48,10 +65,11 @@ def test_package_install_replaces_vulnerable_pillow(tmp_path):
 
     wheels = tmp_path / "wheels"
     wheels.mkdir()
-    with zipfile.ZipFile(wheels / "pillow-13.0.0-py3-none-any.whl", "w") as wheel:
-        prefix = "pillow-13.0.0.dist-info/"
+    local_wheel = wheels / f"pillow-{pillow}-py3-none-any.whl"
+    with zipfile.ZipFile(local_wheel, "w") as wheel:
+        prefix = f"pillow-{pillow}.dist-info/"
         wheel.writestr(prefix + "METADATA",
-                       "Metadata-Version: 2.1\nName: pillow\nVersion: 13.0.0\n")
+                       f"Metadata-Version: 2.1\nName: pillow\nVersion: {pillow}\n")
         wheel.writestr(prefix + "WHEEL",
                        "Wheel-Version: 1.0\nRoot-Is-Purelib: true\nTag: py3-none-any\n")
         wheel.writestr(prefix + "RECORD", "")
@@ -77,9 +95,13 @@ def test_package_install_replaces_vulnerable_pillow(tmp_path):
                        if not re.match(r"(?i)^pillow(?:\W|$)", item)]
     baseline = resolve(transitive_only, "transitive-only.txt")
     assert not re.search(r"(?m)^\s*[+-] pillow==", baseline), baseline
-    protected = resolve(dependencies, "package.txt")
+    # Exercise the same direct-reference form without any network access.
+    digest = hashlib.sha256(local_wheel.read_bytes()).hexdigest()
+    local_pin = f"pillow @ {local_wheel.as_uri()}#sha256={digest}"
+    offline = [local_pin if item == PILLOW_PIN else item for item in dependencies]
+    protected = resolve(offline, "package.txt")
     assert re.search(r"(?m)^\s*- pillow==12\.3\.0\s*$", protected), protected
-    assert re.search(r"(?m)^\s*\+ pillow==13\.0\.0\s*$", protected), protected
+    assert f"+ {local_pin}" in protected, protected
     # Both resolutions are dry runs: even the inert old metadata stays intact.
     assert (site / "pillow-12.3.0.dist-info/METADATA").is_file()
-    assert not (site / "pillow-13.0.0.dist-info").exists()
+    assert not (site / f"pillow-{pillow}.dist-info").exists()

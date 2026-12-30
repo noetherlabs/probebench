@@ -4,15 +4,25 @@ build-backend = "hatchling.build"
 
 [project]
 name = "noether-probebench"
-version = "0.0.1"
+version = "0.1.0"
 license = "Apache-2.0"
 license-files = ["LICENSE", "NOTICE"]
 description = "Development environment for photon-budgeted optical calibration experiments"
 requires-python = ">=3.11,<3.13"
-dependencies = ["numpy==2.4.6", "scipy==1.17.1", "matplotlib==3.11.2", "Pillow==13.0.0"]
+dependencies = [
+    "numpy==2.4.6", "scipy==1.17.1", "matplotlib==3.11.2",
+    "Pillow @ https://github.com/python-pillow/Pillow/archive/f1d7ae17507a9131ee5f7599dd045a6ef4d40e08.tar.gz#sha256=df52016021bf423b62e56a09d5feb303d3ff429c320df4b2dbe7dff6bff25e05",
+]
 
 [project.optional-dependencies]
 dev = ["pytest==9.1.1"]
+
+[tool.hatch.metadata]
+allow-direct-references = true
+
+[tool.hatch.build.targets.sdist]
+# Historical acquisition environments belong to the research record only.
+include = ["/src/probebench", "/LICENSE", "/NOTICE", "/README.md", "/SECURITY.md"]
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/probebench"]
