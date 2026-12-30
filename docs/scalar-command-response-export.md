@@ -2,7 +2,7 @@
 
 ## Stream published exposures
 
-The [Hugging Face dataset](https://huggingface.co/datasets/n01labs/probebench)
+The [Hugging Face dataset](https://huggingface.co/datasets/noetherlabs/probebench)
 contains all 2,016 acquired exposures in the separate `scalar_command_response_v1`
 configuration. Pin the release tag when loading it:
 
@@ -10,7 +10,7 @@ configuration. Pin the release tag when loading it:
 from datasets import load_dataset
 
 frames = load_dataset(
-    "n01labs/probebench",
+    "noetherlabs/probebench",
     name="scalar_command_response_v1",
     split="development",
     revision="scalar-command-response-v1",
@@ -22,7 +22,7 @@ frame = next(iter(frames))
 Two Parquet shards embed the original display PNGs. Two ZIP shards contain the
 unchanged signed float64 detector arrays. `raw_archive` is a repository-relative
 archive path; `raw_array` is the exact NPY member within that archive. The
-[detector-loading example](https://huggingface.co/datasets/n01labs/probebench#read-the-detector-values)
+[detector-loading example](https://huggingface.co/datasets/noetherlabs/probebench#read-the-detector-values)
 verifies the member digest before loading it; use revision
 `scalar-command-response-v1` for these rows.
 

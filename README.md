@@ -11,7 +11,7 @@
   <a href="docs/optical-model.md">Optical&nbsp;model</a> &nbsp;·&nbsp;
   <a href="#experiments">Experiments</a> &nbsp;·&nbsp;
   <a href="docs/agent-protocol.md">Agent&nbsp;interface</a> &nbsp;·&nbsp;
-  <a href="https://huggingface.co/datasets/n01labs/probebench">Dataset</a> &nbsp;·&nbsp;
+  <a href="https://huggingface.co/datasets/noetherlabs/probebench">Dataset</a> &nbsp;·&nbsp;
   <a href="#contribute">Contribute</a>
 </p>
 
@@ -102,7 +102,7 @@ The simulator models six low-order aberration modes with monochromatic Fourier p
 
 ## Data
 
-[Download the two configurations on Hugging Face](https://huggingface.co/datasets/n01labs/probebench). Both include original images, signed detector arrays and complete episode records.
+[Download the two configurations on Hugging Face](https://huggingface.co/datasets/noetherlabs/probebench). Both include original images, signed detector arrays and complete episode records.
 
 - [Classical selection](docs/artifact-formats.md#classical-selection-hub-dataset) includes 30,912 exposures in `default/public_tuning`.
 - [Command-response mismatch](docs/scalar-command-response-export.md#stream-published-exposures) includes 2,016 exposures in `scalar_command_response_v1/development`, with nominal commands separated from evaluator-only physical labels.
@@ -126,7 +126,7 @@ Use the published development cases. Keep reserved cases out of tuning and leave
 <p align="center">
   <a href="https://www.noether.one">Website</a> ·
   <a href="https://github.com/noetherlabs">GitHub</a> ·
-  <a href="https://huggingface.co/datasets/n01labs/probebench">Hugging Face</a> ·
+  <a href="https://huggingface.co/datasets/noetherlabs/probebench">Hugging Face</a> ·
   <a href="https://x.com/n01labs">X</a> ·
   <a href="https://github.com/noetherlabs/probebench/issues">Issues</a>
 </p>

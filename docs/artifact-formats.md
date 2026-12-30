@@ -77,7 +77,7 @@ new scientific result. Local export does not publish a Hugging Face repository.
 
 ## Classical-selection Hub dataset
 
-The [published dataset](https://huggingface.co/datasets/n01labs/probebench)
+The [published dataset](https://huggingface.co/datasets/noetherlabs/probebench)
 packages the same ImageFolder export into 32 Parquet shards and 32 paired ZIP shards.
 Parquet embeds the original PNG bytes and retains every original metadata field;
 `image_sha256` and `raw_archive` identify the image digest and corresponding array archive.
@@ -86,12 +86,12 @@ Parquet embeds the original PNG bytes and retains every original metadata field;
 ```python
 from datasets import load_dataset
 
-frames = load_dataset("n01labs/probebench", split="public_tuning",
+frames = load_dataset("noetherlabs/probebench", split="public_tuning",
                       revision="classical-selection-v1", streaming=True)
 frame = next(iter(frames))
 ```
 
-The [dataset card](https://huggingface.co/datasets/n01labs/probebench#read-the-detector-values)
+The [dataset card](https://huggingface.co/datasets/noetherlabs/probebench#read-the-detector-values)
 shows how to download one raw shard, verify a member's SHA-256 and read its signed
 float64 array without extracting the archive. The Hub publication manifest inventories
 all files. The original export manifest, metadata, episode records and configuration
